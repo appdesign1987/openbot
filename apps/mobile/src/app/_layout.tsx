@@ -18,6 +18,8 @@ import { useCSSVariable, useUniwind, withUniwind } from "uniwind";
 
 import { MobileAnalyticsLifecycle } from "@/features/analytics/lifecycle";
 import { markStartup } from "@/features/analytics/startup-timing";
+import { installAndroidAssistant, resetAndroidAssistant } from "@/features/android-assistant/android-assistant-native";
+import { loadAssistantAction } from "@/features/android-assistant/model/assistant-action";
 import { AppLockOverlay, useAppLockShown } from "@/features/app-lock/components/app-lock-overlay";
 import { installAppLock } from "@/features/app-lock/model/app-lock";
 import { UpdateRequiredOverlay } from "@/features/app-update/components/update-required-overlay";
@@ -90,6 +92,7 @@ export const unstable_settings = {
 
 installSupportLog();
 installQuickActions();
+installAndroidAssistant();
 installShortcuts();
 installWatch();
 installCarPlay();
@@ -158,6 +161,7 @@ function RootNavigator() {
   useEffect(() => {
     if (loading || session) return;
     resetQuickActions();
+    resetAndroidAssistant();
     resetShareExtension();
     resetShortcutDirectory();
     resetShortcuts();
@@ -277,6 +281,7 @@ export default function RootLayout() {
       void loadDictationLanguage().catch(() => undefined);
       void loadVoiceSettings().catch(() => undefined);
       void loadVoiceServer().catch(() => undefined);
+      if (isAndroid) loadAssistantAction();
       supertonicModel.check();
       checkRecognitionModels();
     };

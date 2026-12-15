@@ -1,0 +1,7 @@
+-keep class run.openbot.assistant.AndroidAssistantModule { *; }
+-keep class run.openbot.assistant.OpenBotVoiceInteractionService { *; }
+-keep class run.openbot.assistant.OpenBotVoiceInteractionSessionService { *; }
+-keep class run.openbot.assistant.OpenBotVoiceInteractionSession { *; }
+-keep class run.openbot.assistant.OpenBotRecognitionService { *; }
+-keep class run.openbot.assistant.OpenBotAssistActivity { *; }
+-keep class run.openbot.assistant.OpenBotAssistantSettingsActivity { *; }

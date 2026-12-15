@@ -883,4 +883,28 @@ export const messages = defineMessages("mobile.settings", {
     "Connect this phone to {car} to record with the car microphone. Do it while the car is parked.",
   "mobile.settings.voice.carPlay.deleteBody":
     "Voice conversations in {car} stay off until you record your voice in the car again.",
+  "mobile.settings.digitalAssistant.title": "Digital assistant",
+  "mobile.settings.digitalAssistant.unsupported": "Digital assistant requires an Android build of OpenBot.",
+  "mobile.settings.digitalAssistant.status.title": "Status",
+  "mobile.settings.digitalAssistant.status.default": "Default assistant",
+  "mobile.settings.digitalAssistant.status.notSet": "Not set",
+  "mobile.settings.digitalAssistant.setDefault": "Set as default assistant",
+  "mobile.settings.digitalAssistant.openSettings": "Open Android assistant settings",
+  "mobile.settings.digitalAssistant.openSettingsFailed":
+    "Could not open Android assistant settings. Open Settings > Apps > Default apps > Digital assistant app on your phone.",
+  "mobile.settings.digitalAssistant.footer":
+    "Once set as your default digital assistant, hold the power button or swipe from a bottom corner to open OpenBot from anywhere.",
+  "mobile.settings.digitalAssistant.agent.title": "Agent",
+  "mobile.settings.digitalAssistant.agent.automatic": "Automatic",
+  "mobile.settings.digitalAssistant.agent.automaticDetail": "Uses your pinned or first agent",
+  "mobile.settings.digitalAssistant.agent.footer":
+    "Choose which agent opens when you invoke OpenBot as your digital assistant.",
+  "mobile.settings.digitalAssistant.action.title": "When opened",
+  "mobile.settings.digitalAssistant.action.voice.title": "Voice conversation",
+  "mobile.settings.digitalAssistant.action.voice.detail":
+    "Starts a voice conversation, or opens chat if voice is not set up.",
+  "mobile.settings.digitalAssistant.action.ask.title": "Open chat",
+  "mobile.settings.digitalAssistant.action.ask.detail": "Opens the chat ready to type.",
+  "mobile.settings.digitalAssistant.action.dictate.title": "Dictate",
+  "mobile.settings.digitalAssistant.action.dictate.detail": "Opens the chat and starts dictation.",
 });
