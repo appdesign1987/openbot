@@ -703,11 +703,15 @@ export const messages = {
   "mobile.settings.digitalAssistant.footer":
     "Zodra OpenBot je standaard digitale assistent is, houd je de aan/uit-knop ingedrukt of veeg je vanaf een onderste hoek om OpenBot overal te openen.",
   "mobile.settings.digitalAssistant.agent.title": "Agent",
+  "mobile.settings.digitalAssistant.agent.pickerTitle": "Assistent-agent",
   "mobile.settings.digitalAssistant.agent.automatic": "Automatisch",
   "mobile.settings.digitalAssistant.agent.automaticDetail": "Gebruikt je vastgezette of eerste agent",
   "mobile.settings.digitalAssistant.agent.footer":
-    "Kies welke agent opent wanneer je OpenBot oproept als digitale assistent.",
+    "Kies welke agent en avatar verschijnen wanneer je OpenBot oproept als digitale assistent.",
   "mobile.settings.digitalAssistant.action.title": "Bij openen",
+  "mobile.settings.digitalAssistant.action.overlay.title": "Zwevende overlay-balk",
+  "mobile.settings.digitalAssistant.action.overlay.detail":
+    "Toont een zwevende balk met de avatar en gloedkleur van je agent over je huidige app.",
   "mobile.settings.digitalAssistant.action.voice.title": "Spraakgesprek",
   "mobile.settings.digitalAssistant.action.voice.detail":
     "Start een spraakgesprek, of opent de chat als spraak niet is ingesteld.",
@@ -715,4 +719,6 @@ export const messages = {
   "mobile.settings.digitalAssistant.action.ask.detail": "Opent de chat zodat je direct kunt typen.",
   "mobile.settings.digitalAssistant.action.dictate.title": "Dicteren",
   "mobile.settings.digitalAssistant.action.dictate.detail": "Opent de chat en start dicteren.",
+  "mobile.settings.digitalAssistant.overlay.askAgent": "Vraag {name}...",
+  "mobile.settings.digitalAssistant.overlay.askDefault": "Vraag OpenBot...",
 } as const satisfies PartialTranslation<typeof source>;

@@ -4,14 +4,25 @@ import { supportLog, supportLogValue } from "@/features/support/model/support-lo
 import { pendingNavigation } from "@/shared/lib/pending-navigation";
 import { isAndroid } from "@/shared/lib/platform";
 
+export type AssistantLaunchAction = "ask" | "dictate" | "voice";
+
 export type AndroidAssistantLaunch =
-  | { mode: "assist"; source: string; query: string | null }
+  | { mode: "assist"; source: string; query: string | null; action: AssistantLaunchAction | null }
   | { mode: "settings"; source: string };
+
+export interface AndroidAssistantConfig {
+  mode: string;
+  agentName: string;
+  glowColor: string;
+  placeholder: string;
+  avatarPath: string | null;
+}
 
 interface RawAndroidAssistantLaunchEvent {
   mode?: unknown;
   source?: unknown;
   query?: unknown;
+  action?: unknown;
 }
 
 declare class AndroidAssistantNativeModule extends NativeModule<{
@@ -20,6 +31,7 @@ declare class AndroidAssistantNativeModule extends NativeModule<{
   isDefaultAssistant(): boolean;
   requestDefaultAssistant(): boolean;
   openAssistantSettings(): boolean;
+  setAssistantConfig(mode: string, agentName: string, glowColor: string, placeholder: string, avatarPath: string): void;
 }
 
 const native = isAndroid ? requireOptionalNativeModule<AndroidAssistantNativeModule>("OpenBotAndroidAssistant") : null;
@@ -29,13 +41,19 @@ export const androidAssistantSupported = isAndroid && native !== null;
 let listening = false;
 const opener = pendingNavigation<AndroidAssistantLaunch>();
 
+function decodeAction(value: unknown): AssistantLaunchAction | null {
+  if (value === "ask" || value === "dictate" || value === "voice") return value;
+  return null;
+}
+
 function decodeLaunch(event: unknown): AndroidAssistantLaunch | null {
   if (!isDynamicRecord(event)) return null;
   const source = isString(event.source) ? event.source : "assist_intent";
   if (event.mode === "settings") return { mode: "settings", source };
   if (event.mode === "assist") {
     const query = isString(event.query) && event.query.trim() ? event.query.trim() : null;
-    return { mode: "assist", source, query };
+    const action = decodeAction(event.action);
+    return { mode: "assist", source, query, action };
   }
   return null;
 }
@@ -86,5 +104,20 @@ export function openAndroidAssistantSettings(): boolean {
   } catch (error) {
     supportLog.add("warn", "app", `Assistant settings open failed: ${supportLogValue(error)}`);
     return false;
+  }
+}
+
+export function setAndroidAssistantConfig(config: AndroidAssistantConfig): void {
+  if (!native) return;
+  try {
+    native.setAssistantConfig(
+      config.mode,
+      config.agentName,
+      config.glowColor,
+      config.placeholder,
+      config.avatarPath ?? "",
+    );
+  } catch (error) {
+    supportLog.add("warn", "app", `Assistant config sync failed: ${supportLogValue(error)}`);
   }
 }

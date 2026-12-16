@@ -17,6 +17,7 @@ private data class AssistantLaunchPayload(
   val mode: String,
   val source: String,
   val query: String?,
+  val action: String?,
 )
 
 /**
@@ -43,6 +44,18 @@ class AndroidAssistantModule : Module() {
 
     Function("openAssistantSettings") {
       openAssistantSettings()
+    }
+
+    Function("setAssistantConfig") { mode: String, agentName: String, glowColor: String, placeholder: String, avatarPath: String ->
+      val context = appContext.reactContext ?: return@Function
+      AssistantConfigStore.save(
+        context = context,
+        mode = mode,
+        agentName = agentName,
+        glowColorHex = glowColor,
+        placeholder = placeholder,
+        avatarPath = avatarPath,
+      )
     }
 
     OnStartObserving {
@@ -135,6 +148,7 @@ class AndroidAssistantModule : Module() {
       put("mode", payload.mode)
       put("source", payload.source)
       if (payload.query != null) put("query", payload.query)
+      if (payload.action != null) put("action", payload.action)
     }
     sendEvent(ASSISTANT_LAUNCH_EVENT, event)
   }
@@ -146,10 +160,12 @@ class AndroidAssistantModule : Module() {
     val mode = intent.getStringExtra(EXTRA_MODE) ?: return null
     val source = intent.getStringExtra(EXTRA_SOURCE) ?: SOURCE_ASSIST
     val query = intent.getStringExtra(EXTRA_QUERY)?.trim()?.takeIf { it.isNotEmpty() }
+    val action = intent.getStringExtra(EXTRA_ACTION)?.trim()?.takeIf { it.isNotEmpty() }
     // Clear the extras so a later foreground or observer check cannot replay the same trigger.
     intent.removeExtra(EXTRA_MODE)
     intent.removeExtra(EXTRA_SOURCE)
     intent.removeExtra(EXTRA_QUERY)
-    return AssistantLaunchPayload(mode = mode, source = source, query = query)
+    intent.removeExtra(EXTRA_ACTION)
+    return AssistantLaunchPayload(mode = mode, source = source, query = query, action = action)
   }
 }

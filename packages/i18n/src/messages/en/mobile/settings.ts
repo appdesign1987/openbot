@@ -895,11 +895,15 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.digitalAssistant.footer":
     "Once set as your default digital assistant, hold the power button or swipe from a bottom corner to open OpenBot from anywhere.",
   "mobile.settings.digitalAssistant.agent.title": "Agent",
+  "mobile.settings.digitalAssistant.agent.pickerTitle": "Assistant agent",
   "mobile.settings.digitalAssistant.agent.automatic": "Automatic",
   "mobile.settings.digitalAssistant.agent.automaticDetail": "Uses your pinned or first agent",
   "mobile.settings.digitalAssistant.agent.footer":
-    "Choose which agent opens when you invoke OpenBot as your digital assistant.",
+    "Choose which agent and avatar appear when you invoke OpenBot as your digital assistant.",
   "mobile.settings.digitalAssistant.action.title": "When opened",
+  "mobile.settings.digitalAssistant.action.overlay.title": "Floating overlay bar",
+  "mobile.settings.digitalAssistant.action.overlay.detail":
+    "Shows a floating bar with your agent's avatar and glow color over your current app.",
   "mobile.settings.digitalAssistant.action.voice.title": "Voice conversation",
   "mobile.settings.digitalAssistant.action.voice.detail":
     "Starts a voice conversation, or opens chat if voice is not set up.",
@@ -907,4 +911,6 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.digitalAssistant.action.ask.detail": "Opens the chat ready to type.",
   "mobile.settings.digitalAssistant.action.dictate.title": "Dictate",
   "mobile.settings.digitalAssistant.action.dictate.detail": "Opens the chat and starts dictation.",
+  "mobile.settings.digitalAssistant.overlay.askAgent": "Ask {name}...",
+  "mobile.settings.digitalAssistant.overlay.askDefault": "Ask OpenBot...",
 });

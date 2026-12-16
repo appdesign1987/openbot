@@ -4,15 +4,19 @@ import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 
 internal const val ACTION_ASSISTANT_LAUNCH = "run.openbot.mobile.DIGITAL_ASSISTANT"
 internal const val EXTRA_MODE = "run.openbot.mobile.DIGITAL_ASSISTANT_MODE"
 internal const val EXTRA_SOURCE = "run.openbot.mobile.DIGITAL_ASSISTANT_SOURCE"
 internal const val EXTRA_QUERY = "run.openbot.mobile.DIGITAL_ASSISTANT_QUERY"
+internal const val EXTRA_ACTION = "run.openbot.mobile.DIGITAL_ASSISTANT_ACTION"
 
 internal const val MODE_ASSIST = "assist"
 internal const val MODE_SETTINGS = "settings"
+
+internal const val ACTION_ASK = "ask"
+internal const val ACTION_DICTATE = "dictate"
+internal const val ACTION_VOICE = "voice"
 
 internal const val SOURCE_VOICE_INTERACTION = "voice_interaction"
 internal const val SOURCE_ASSIST = "assist_intent"
@@ -24,18 +28,7 @@ private const val MAX_QUERY_LENGTH = 4_000
 internal object AssistantIntents {
   fun resolveMainActivity(context: Context): ComponentName {
     val launcher = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
-    if (launcher != null) {
-      val target = try {
-        context.packageManager.getActivityInfo(launcher, 0).targetActivity
-      } catch (_: PackageManager.NameNotFoundException) {
-        null
-      }
-      if (!target.isNullOrEmpty()) {
-        val className = if (target.startsWith(".")) "${context.packageName}$target" else target
-        return ComponentName(context.packageName, className)
-      }
-      return launcher
-    }
+    if (launcher != null) return launcher
     return ComponentName(context.packageName, "${context.packageName}.MainActivity")
   }
 
@@ -44,6 +37,7 @@ internal object AssistantIntents {
     mode: String,
     source: String,
     query: String? = null,
+    action: String? = null,
   ): Intent =
     Intent(ACTION_ASSISTANT_LAUNCH)
       .setComponent(resolveMainActivity(context))
@@ -51,6 +45,7 @@ internal object AssistantIntents {
       .putExtra(EXTRA_SOURCE, source)
       .apply {
         if (!query.isNullOrBlank()) putExtra(EXTRA_QUERY, query)
+        if (!action.isNullOrBlank()) putExtra(EXTRA_ACTION, action)
       }
       .addFlags(
         Intent.FLAG_ACTIVITY_NEW_TASK or

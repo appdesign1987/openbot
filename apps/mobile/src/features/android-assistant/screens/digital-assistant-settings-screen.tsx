@@ -17,7 +17,6 @@ import {
   SettingsSection,
 } from "@/features/settings/components/settings-content";
 import { RowIcon } from "@/features/settings/components/settings-row-icon";
-import { loadShortcutAgent, useShortcutAgent } from "@/features/shortcuts/model/shortcut-agent";
 import { useMobileWorkspaceSelector } from "@/features/workspace/context/mobile-workspace-context";
 import { haptics } from "@/shared/lib/haptics";
 import { useText } from "@/shared/lib/text";
@@ -34,10 +33,15 @@ import {
   saveAssistantAction,
   useAssistantAction,
 } from "../model/assistant-action";
+import { loadAssistantAgent, useAssistantAgent } from "../model/assistant-agent";
 
 const AGENT_AVATAR_SIZE = 32;
 
 const ACTION_COPY: Record<AssistantAction, { title: MobileTextKey; detail: MobileTextKey }> = {
+  overlay: {
+    title: "mobile.settings.digitalAssistant.action.overlay.title",
+    detail: "mobile.settings.digitalAssistant.action.overlay.detail",
+  },
   voice: {
     title: "mobile.settings.digitalAssistant.action.voice.title",
     detail: "mobile.settings.digitalAssistant.action.voice.detail",
@@ -53,7 +57,7 @@ const ACTION_COPY: Record<AssistantAction, { title: MobileTextKey; detail: Mobil
 };
 
 function useChosenAgent() {
-  const target = useShortcutAgent((state) => state.target);
+  const target = useAssistantAgent((state) => state.target);
   const agent = useMobileWorkspaceSelector((current) =>
     target ? current.agents.find((item) => item.serverId === target.serverId && item.id === target.agentId) : null,
   );
@@ -83,7 +87,7 @@ export function DigitalAssistantSettingsScreen() {
 
   useEffect(() => {
     loadAssistantAction();
-    if (apiUrl && userId) void loadShortcutAgent(apiUrl, userId);
+    if (apiUrl && userId) void loadAssistantAgent(apiUrl, userId);
   }, [apiUrl, userId]);
 
   useFocusEffect(
@@ -135,6 +139,38 @@ export function DigitalAssistantSettingsScreen() {
   return (
     <SettingsContent>
       <SettingsSection
+        title={t("mobile.settings.digitalAssistant.agent.pickerTitle")}
+        footer={t("mobile.settings.digitalAssistant.agent.footer")}
+      >
+        <SettingsRow
+          disabled={!hasAgents}
+          supportingText={agentDetail}
+          leading={
+            agent ? (
+              <BloubAvatarThumbnail
+                agentId={agent.id}
+                serverId={agent.serverId}
+                hue={agent.avatarHue}
+                color={agent.avatarColor}
+                seed={agent.avatarSeed}
+                size={AGENT_AVATAR_SIZE}
+              />
+            ) : (
+              <View
+                className="items-center justify-center rounded-full bg-grouped-border"
+                style={{ width: AGENT_AVATAR_SIZE, height: AGENT_AVATAR_SIZE }}
+              >
+                <Sparkles size={16} color={muted} />
+              </View>
+            )
+          }
+          onPress={() => router.push("/settings/digital-assistant-agent")}
+        >
+          <Typography.Paragraph numberOfLines={2}>{agentTitle}</Typography.Paragraph>
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection
         footer={
           openFailed
             ? t("mobile.settings.digitalAssistant.openSettingsFailed")
@@ -162,38 +198,6 @@ export function DigitalAssistantSettingsScreen() {
                 : "mobile.settings.digitalAssistant.setDefault",
             )}
           </Typography.Paragraph>
-        </SettingsRow>
-      </SettingsSection>
-
-      <SettingsSection
-        title={t("mobile.settings.digitalAssistant.agent.title")}
-        footer={t("mobile.settings.digitalAssistant.agent.footer")}
-      >
-        <SettingsRow
-          disabled={!hasAgents}
-          supportingText={agentDetail}
-          leading={
-            agent ? (
-              <BloubAvatarThumbnail
-                agentId={agent.id}
-                serverId={agent.serverId}
-                hue={agent.avatarHue}
-                color={agent.avatarColor}
-                seed={agent.avatarSeed}
-                size={AGENT_AVATAR_SIZE}
-              />
-            ) : (
-              <View
-                className="items-center justify-center rounded-full bg-grouped-border"
-                style={{ width: AGENT_AVATAR_SIZE, height: AGENT_AVATAR_SIZE }}
-              >
-                <Sparkles size={16} color={muted} />
-              </View>
-            )
-          }
-          onPress={() => router.push("/settings/shortcut-agent")}
-        >
-          <Typography.Paragraph numberOfLines={2}>{agentTitle}</Typography.Paragraph>
         </SettingsRow>
       </SettingsSection>
 

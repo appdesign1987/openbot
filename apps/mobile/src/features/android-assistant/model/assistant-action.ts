@@ -1,10 +1,10 @@
 import { create } from "zustand";
 import * as LockedKeychain from "@/shared/lib/locked-keychain";
 
-export const ASSISTANT_ACTIONS = ["voice", "ask", "dictate"] as const;
+export const ASSISTANT_ACTIONS = ["overlay", "voice", "ask", "dictate"] as const;
 export type AssistantAction = (typeof ASSISTANT_ACTIONS)[number];
 
-export const DEFAULT_ASSISTANT_ACTION: AssistantAction = "voice";
+export const DEFAULT_ASSISTANT_ACTION: AssistantAction = "overlay";
 
 const KEY = "openbot.mobile.androidAssistantAction.v1";
 
@@ -14,7 +14,7 @@ export const useAssistantAction = create<{ action: AssistantAction; ready: boole
 }));
 
 function decodeAssistantAction(stored: string | null): AssistantAction {
-  if (stored === "voice" || stored === "ask" || stored === "dictate") return stored;
+  if (stored === "overlay" || stored === "voice" || stored === "ask" || stored === "dictate") return stored;
   return DEFAULT_ASSISTANT_ACTION;
 }
 

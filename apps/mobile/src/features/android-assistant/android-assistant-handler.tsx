@@ -1,4 +1,6 @@
+import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
 import { useEffect, useRef, useState } from "react";
+import { loadPlushPicture } from "@/features/agents/model/plush/plush-picture";
 import { whenUnlocked } from "@/features/app-lock/model/app-lock";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { useVoiceDictationAvailable } from "@/features/chat/components/use-voice-dictation";
@@ -9,7 +11,6 @@ import {
 } from "@/features/chat/model/composer-requests";
 import { outboxChatKey } from "@/features/chat/model/outbox";
 import { useAgentAccessLevels } from "@/features/servers/model/use-server-roles";
-import { loadShortcutAgent, useShortcutAgent } from "@/features/shortcuts/model/shortcut-agent";
 import { liveVoiceWebRtc } from "@/features/voice/model/live-voice-webrtc";
 import { replyVoiceReady } from "@/features/voice/model/reply-voice";
 import { speechNative } from "@/features/voice/model/speech-native";
@@ -23,17 +24,29 @@ import {
 } from "@/features/voice/model/voice-call";
 import { useVoiceSettings } from "@/features/voice/model/voice-settings";
 import { useMobileWorkspaceSelector } from "@/features/workspace/context/mobile-workspace-context";
+import { savedAgentAvatar, subscribeSavedAgentAvatars } from "@/features/workspace/model/agent-avatar-cache";
 import { showsOnline } from "@/features/workspace/model/server-status";
-import { androidAssistantSupported, setAndroidAssistantNavigator } from "./android-assistant-native";
+import { useText } from "@/shared/lib/text";
+import {
+  type AssistantLaunchAction,
+  androidAssistantSupported,
+  setAndroidAssistantConfig,
+  setAndroidAssistantNavigator,
+} from "./android-assistant-native";
 import { loadAssistantAction, useAssistantAction } from "./model/assistant-action";
+import { loadAssistantAgent, useAssistantAgent } from "./model/assistant-agent";
 import { resolveAssistantAgent } from "./model/resolve-assistant-agent";
 
 const LAUNCH_READY_TIMEOUT_MS = 10_000;
 const VOICE_START_TIMEOUT_MS = 12_000;
+const OVERLAY_AVATAR_PIXELS = 192;
+const DEFAULT_GLOW_COLOR = "#6C63FF";
 
 interface PendingLaunch {
   id: number;
+  source: string;
   query: string | null;
+  action: AssistantLaunchAction | null;
 }
 
 interface PendingVoice {
@@ -72,7 +85,7 @@ export function AndroidAssistantHandler({
         }
         sequence.current += 1;
         setPendingVoice(null);
-        setPendingLaunch({ id: sequence.current, query: launch.query });
+        setPendingLaunch({ id: sequence.current, source: launch.source, query: launch.query, action: launch.action });
       });
     });
   }, []);
@@ -81,6 +94,7 @@ export function AndroidAssistantHandler({
 
   return (
     <>
+      <AssistantConfigSync />
       {pendingLaunch ? (
         <PendingAssistantLaunch
           key={pendingLaunch.id}
@@ -99,6 +113,73 @@ export function AndroidAssistantHandler({
       ) : null}
     </>
   );
+}
+
+function AssistantConfigSync() {
+  const { t } = useText();
+  const { session } = useMobileSession();
+  const apiUrl = session?.apiUrl;
+  const userId = session?.user.id;
+  const agents = useMobileWorkspaceSelector((current) => current.agents);
+  const activeAgents = useMobileWorkspaceSelector((current) => current.activeAgents);
+  const pinnedAgentIds = useMobileWorkspaceSelector((current) => current.pinnedAgentIds);
+  const hiddenAgents = useMobileWorkspaceSelector((current) => current.hiddenAgents);
+  const chosen = useAssistantAgent((state) => state.target);
+  const action = useAssistantAction((state) => state.action);
+  const actionReady = useAssistantAction((state) => state.ready);
+  const [avatarTick, setAvatarTick] = useState(0);
+
+  useEffect(() => {
+    loadAssistantAction();
+    if (apiUrl && userId) void loadAssistantAgent(apiUrl, userId);
+  }, [apiUrl, userId]);
+
+  useEffect(() => subscribeSavedAgentAvatars(() => setAvatarTick((tick) => tick + 1)), []);
+
+  const target = resolveAssistantAgent({ chosen, agents, activeAgents, pinnedAgentIds, hiddenAgents });
+  const agent = target
+    ? (agents.find((item) => item.serverId === target.serverId && item.id === target.agentId) ?? null)
+    : null;
+
+  const agentId = agent?.id ?? null;
+  const serverId = agent?.serverId ?? null;
+  const agentName = agent?.name ?? "OpenBot";
+  const avatarUrl = agent?.avatarUrl ?? null;
+  const avatarSeed = agent?.avatarSeed ?? null;
+  const avatarHue = agent?.avatarHue ?? null;
+  const avatarColor = agent?.avatarColor ?? null;
+  const glowColor = avatarSeed ? avatarHeadColor(avatarSeed, avatarHue, avatarColor) : DEFAULT_GLOW_COLOR;
+  const placeholder = agent
+    ? t("mobile.settings.digitalAssistant.overlay.askAgent", { name: agent.name })
+    : t("mobile.settings.digitalAssistant.overlay.askDefault");
+
+  useEffect(() => {
+    if (!actionReady) return;
+    let cancelled = false;
+    const cachedPhoto = serverId && agentId && avatarUrl ? savedAgentAvatar(serverId, agentId, avatarUrl) : null;
+    if (cachedPhoto) {
+      setAndroidAssistantConfig({ mode: action, agentName, glowColor, placeholder, avatarPath: cachedPhoto });
+      return;
+    }
+    setAndroidAssistantConfig({ mode: action, agentName, glowColor, placeholder, avatarPath: null });
+    if (!avatarSeed) return;
+    void loadPlushPicture({
+      seed: avatarSeed,
+      hue: avatarHue,
+      color: avatarColor,
+      mood: "idle",
+      pixels: OVERLAY_AVATAR_PIXELS,
+      saturation: 1,
+    }).then((uri) => {
+      if (cancelled || !uri) return;
+      setAndroidAssistantConfig({ mode: action, agentName, glowColor, placeholder, avatarPath: uri });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [action, actionReady, agentId, serverId, agentName, avatarUrl, avatarSeed, avatarHue, avatarColor, glowColor, placeholder, avatarTick]);
+
+  return null;
 }
 
 function PendingAssistantLaunch({
@@ -120,10 +201,10 @@ function PendingAssistantLaunch({
   const activeAgents = useMobileWorkspaceSelector((current) => current.activeAgents);
   const pinnedAgentIds = useMobileWorkspaceSelector((current) => current.pinnedAgentIds);
   const hiddenAgents = useMobileWorkspaceSelector((current) => current.hiddenAgents);
-  const chosen = useShortcutAgent((state) => state.target);
+  const chosen = useAssistantAgent((state) => state.target);
   const action = useAssistantAction((state) => state.action);
   const actionReady = useAssistantAction((state) => state.ready);
-  const [shortcutLoaded, setShortcutLoaded] = useState(!apiUrl || !userId);
+  const [agentLoaded, setAgentLoaded] = useState(!apiUrl || !userId);
   const handled = useRef(false);
 
   const openChatRef = useRef(openChat);
@@ -136,13 +217,13 @@ function PendingAssistantLaunch({
   useEffect(() => {
     loadAssistantAction();
     if (!apiUrl || !userId) {
-      setShortcutLoaded(true);
+      setAgentLoaded(true);
       return;
     }
     let cancelled = false;
-    setShortcutLoaded(false);
-    void loadShortcutAgent(apiUrl, userId).finally(() => {
-      if (!cancelled) setShortcutLoaded(true);
+    setAgentLoaded(false);
+    void loadAssistantAgent(apiUrl, userId).finally(() => {
+      if (!cancelled) setAgentLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -159,7 +240,7 @@ function PendingAssistantLaunch({
     return () => clearTimeout(timer);
   }, [launch.id]);
 
-  const ready = serversReady && actionReady && shortcutLoaded;
+  const ready = serversReady && actionReady && agentLoaded;
 
   useEffect(() => {
     if (!ready || handled.current) return;
@@ -171,14 +252,17 @@ function PendingAssistantLaunch({
       return;
     }
     const { serverId, agentId } = target;
+    const effectiveAction: AssistantLaunchAction =
+      launch.action ??
+      (action === "overlay" ? (launch.source === "voice_assist_intent" ? "voice" : "ask") : action);
     if (launch.query) {
       requestComposerText({ serverId, agentId, text: launch.query });
       requestComposerFocus({ serverId, agentId });
       openChatRef.current(agentId, serverId);
-    } else if (action === "dictate") {
+    } else if (effectiveAction === "dictate") {
       requestComposerAction({ serverId, agentId }, "dictate");
       openChatRef.current(agentId, serverId);
-    } else if (action === "ask") {
+    } else if (effectiveAction === "ask") {
       requestComposerFocus({ serverId, agentId });
       openChatRef.current(agentId, serverId);
     } else {
@@ -186,7 +270,7 @@ function PendingAssistantLaunch({
       onStartVoiceRef.current(serverId, agentId);
     }
     onDoneRef.current(launch.id);
-  }, [ready, launch.id, launch.query, action, chosen, agents, activeAgents, pinnedAgentIds, hiddenAgents]);
+  }, [ready, launch.id, launch.source, launch.query, launch.action, action, chosen, agents, activeAgents, pinnedAgentIds, hiddenAgents]);
 
   return null;
 }
