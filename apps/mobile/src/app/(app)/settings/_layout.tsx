@@ -30,6 +30,11 @@ export default function SettingsLayout() {
       <Stack.Screen name="elevenlabs-key" options={{ title: t("mobile.settings.voice.elevenLabs.key") }} />
       <Stack.Screen name="voice-server" options={{ title: t("mobile.settings.voice.server.title") }} />
       <Stack.Screen name="quick-actions" options={{ title: t("mobile.settings.quickActions.title") }} />
+      <Stack.Screen name="digital-assistant" options={{ title: t("mobile.settings.digitalAssistant.title") }} />
+      <Stack.Screen
+        name="digital-assistant-agent"
+        options={{ title: t("mobile.settings.digitalAssistant.agent.pickerTitle") }}
+      />
       <Stack.Screen name="shortcuts" options={{ title: t("mobile.settings.shortcuts.title") }} />
       <Stack.Screen name="shortcut-agent" options={{ title: t("mobile.settings.shortcuts.agent") }} />
       <Stack.Screen name="haptics" options={{ title: t("mobile.settings.feedback.haptics") }} />

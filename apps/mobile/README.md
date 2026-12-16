@@ -419,6 +419,31 @@ start, and iOS suspends the app soon after the intent returns.
 
 Check the shortcuts on an iPhone, also with the app removed from the app switcher.
 
+## Android digital assistant
+
+On Android, the local `modules/android-assistant` Expo module registers OpenBot as a selectable
+default digital assistant app (`RoleManager.ROLE_ASSISTANT` / Settings > Apps > Default apps >
+Digital assistant app). Adding this native module changes the Android runtime fingerprint, so a new
+Android binary is required rather than an over-the-air JavaScript update.
+
+- `OpenBotVoiceInteractionService`, `OpenBotVoiceInteractionSessionService` and the companion
+  `OpenBotRecognitionService` satisfy Android's `VoiceInteractionServiceInfo` checks so Android
+  lists OpenBot as a full digital assistant on Android 10 and later.
+- `OpenBotAssistActivity` also handles `ACTION_ASSIST` and `ACTION_VOICE_ASSIST` intents directly,
+  and `OpenBotAssistantSettingsActivity` handles Android's assistant settings gear button.
+- `OpenBotVoiceInteractionSession` disables the empty system overlay (`setUiEnabled(false)`) and
+  hands off to `MainActivity` via `startAssistantActivity` (resolving `.MainActivity` even when an
+  alternate app-icon `activity-alias` is active).
+- `AndroidAssistantModule` exposes `isDefaultAssistant`, `requestDefaultAssistant` (using
+  `RoleManager.createRequestRoleIntent` with fallback to `Settings.ACTION_VOICE_INPUT_SETTINGS`) and
+  `openAssistantSettings`, and forwards cold-start and warm-start assist launches to
+  `src/features/android-assistant/`.
+- Settings > Digital assistant shows whether OpenBot is the default assistant, lets the user pick an
+  agent (reusing the agent picker, with automatic fallback to the pinned or first agent) and lets
+  the user choose what opens when invoked: a voice conversation (falling back to chat if voice is
+  not configured), chat ready to type, or dictation. App lock is respected before navigating or
+  starting voice capture.
+
 ## Voice settings
 
 Settings > Voice (`src/features/voice/screens/voice-settings-screen.tsx`) is one page: Preferred

@@ -12,10 +12,12 @@ import MessagesSquare from "lucide-react-native/icons/messages-square";
 import Mic from "lucide-react-native/icons/mic";
 import Palette from "lucide-react-native/icons/palette";
 import Shield from "lucide-react-native/icons/shield";
+import Sparkles from "lucide-react-native/icons/sparkles";
 import SquareMenu from "lucide-react-native/icons/square-menu";
 import Vibrate from "lucide-react-native/icons/vibrate";
 import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import { useCallback } from "react";
+import { androidAssistantSupported } from "@/features/android-assistant/android-assistant-native";
 import { mobileUserName } from "@/features/auth/api/mobile-user-name";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { CreditStar } from "@/features/settings/components/credit-star";
@@ -125,6 +127,11 @@ export function SettingsScreen() {
         <SettingsRow leading={<RowIcon icon={SquareMenu} />} onPress={() => router.push("/settings/quick-actions")}>
           <Typography.Paragraph>{t("mobile.settings.quickActions.title")}</Typography.Paragraph>
         </SettingsRow>
+        {androidAssistantSupported ? (
+          <SettingsRow leading={<RowIcon icon={Sparkles} />} onPress={() => router.push("/settings/digital-assistant")}>
+            <Typography.Paragraph>{t("mobile.settings.digitalAssistant.title")}</Typography.Paragraph>
+          </SettingsRow>
+        ) : null}
         {shortcutsSupported ? (
           <SettingsRow leading={<RowIcon icon={Layers2} />} onPress={() => router.push("/settings/shortcuts")}>
             <Typography.Paragraph>{t("mobile.settings.shortcuts.title")}</Typography.Paragraph>

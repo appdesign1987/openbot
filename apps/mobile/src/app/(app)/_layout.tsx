@@ -9,6 +9,7 @@ import { TextInput } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { ChatListPaneProvider } from "@/features/agents/components/chat-list-pane-context";
 import { ConnectedScreen } from "@/features/agents/screens/connected-screen";
+import { AndroidAssistantHandler } from "@/features/android-assistant/android-assistant-handler";
 import { whenUnlocked } from "@/features/app-lock/model/app-lock";
 import { ExtensionSignInOpener } from "@/features/auth/components/extension-sign-in-opener";
 import { useMobileSession, useQueryScope } from "@/features/auth/context/mobile-session-context";
@@ -404,10 +405,17 @@ function AuthenticatedStack() {
   );
   useNotificationTaps(openTarget, onScreen, openWorkflow);
 
+  const openAssistantSettings = useCallback(() => {
+    closeDrawer();
+    if (router.canDismiss()) router.dismissAll();
+    router.push("/settings/digital-assistant");
+  }, [closeDrawer]);
+
   return (
     <>
       <ShownScreenTracker onChange={setShown} />
       <ShortcutVoiceCallStarter openChat={openFromOutside} />
+      <AndroidAssistantHandler openChat={openFromOutside} openSettings={openAssistantSettings} />
       <ExtensionSignInOpener />
       <Stack
         screenOptions={(props) => ({
