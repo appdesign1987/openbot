@@ -218,7 +218,7 @@ jobs:
 
       # The same login and token cache as the `windows` job.
       - name: Log in to Azure Artifact Signing
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: d6b8edfc-2bac-4da5-969a-64101dd2ec02
           tenant-id: 286de395-f5c5-499b-9999-5cff1631ef5a
@@ -641,7 +641,7 @@ jobs:
       # secrets; the federated credential admits only this repository's `release` environment.
       - name: Log in to Azure Artifact Signing
         if: env.WINDOWS_SIGNED == 'true'
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: d6b8edfc-2bac-4da5-969a-64101dd2ec02
           tenant-id: 286de395-f5c5-499b-9999-5cff1631ef5a
